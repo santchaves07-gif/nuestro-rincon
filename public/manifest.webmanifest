@@ -1,0 +1,3 @@
+{
+  "name":"Nuestro Rincón","short_name":"Nuestro Rincón","description":"Un espacio privado para construir su historia.","start_url":"./","scope":"./","display":"standalone","background_color":"#f7f3ed","theme_color":"#f7f3ed","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

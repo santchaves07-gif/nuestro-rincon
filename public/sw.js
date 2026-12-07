@@ -1,0 +1,4 @@
+const VERSION='nr-shell-v1';
+self.addEventListener('install',event=>event.waitUntil(caches.open(VERSION).then(cache=>cache.addAll(['./','./manifest.webmanifest','./icon.svg','./offline.html']))));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==VERSION).map(key=>caches.delete(key))))));
+self.addEventListener('fetch',event=>{const request=event.request,url=new URL(request.url);if(request.method!=='GET'||url.origin!==self.location.origin)return;event.respondWith(fetch(request).then(response=>{if(response.ok&&request.destination!=='document'&&request.destination!=='empty'){const copy=response.clone();caches.open(VERSION).then(cache=>cache.put(request,copy))}return response}).catch(async()=>{const cached=await caches.match(request);if(cached)return cached;if(request.mode==='navigate')return caches.match('./offline.html');return new Response('',{status:503})}))});
