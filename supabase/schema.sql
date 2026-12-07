@@ -29,6 +29,8 @@ create table public.entries (
  updated_at timestamptz not null default now()
 );
 create index entries_couple_kind_created on public.entries(couple_id,kind,created_at desc);
+alter table public.entries add column recurrence text not null default 'none';
+alter table public.entries add constraint entries_recurrence_check check(recurrence in ('none','monthly'));
 create table public.daily_notes (
  couple_id uuid not null references public.couples(id) on delete cascade, note_date date not null,
  body text not null default '', updated_by uuid not null default auth.uid() references auth.users(id),
@@ -75,6 +77,18 @@ begin
  return jsonb_build_object('couple_id',cid,'invite_code',raw_code);
 end $$;
 revoke all on function public.create_couple(text,date,text,text) from public; grant execute on function public.create_couple(text,date,text,text) to authenticated;
+
+create or replace function public.delete_couple() returns void language plpgsql security definer set search_path=public as $$
+declare uid uuid:=auth.uid(); cid uuid;
+begin
+ if uid is null then raise exception 'Debes iniciar sesión.'; end if;
+ select couple_id into cid from public.profiles where id=uid;
+ if cid is null then raise exception 'Esta cuenta no tiene un rincón activo.'; end if;
+ delete from public.couples where id=cid and owner_id=uid;
+ if not found then raise exception 'Solo quien creó el rincón puede eliminarlo.'; end if;
+end $$;
+revoke all on function public.delete_couple() from public;
+grant execute on function public.delete_couple() to authenticated;
 
 create or replace function public.create_invitation() returns jsonb language plpgsql security definer set search_path=public,extensions as $$
 declare uid uuid:=auth.uid(); cid uuid; code text:=encode(extensions.gen_random_bytes(24),'hex');
