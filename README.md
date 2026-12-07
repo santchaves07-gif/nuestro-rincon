@@ -1,56 +1,41 @@
 # Nuestro Rincón
 
-Aplicación web/PWA privada para un espacio de pareja. El cliente sirve desde GitHub Pages y usa Supabase para autenticación, datos multi pareja, fotos privadas y cambios compartidos en tiempo real.
+Aplicación web progresiva para que una pareja comparta planes, recuerdos, notas y cartas. Usa Supabase para iniciar sesión y guardar los datos; GitHub Pages aloja la interfaz.
 
-## Arquitectura antes de implementar
+## Estado actual
 
-La propuesta, relaciones entre tablas, reglas de autorización y límites están documentados en [ARQUITECTURA.md](./ARQUITECTURA.md). La decisión central es que PostgreSQL impone la membresía, no la interfaz. El contenido de cartas programadas está separado y protegido por una política que valida la fecha con el reloj de la base de datos.
+La aplicación ya compila y muestra la pantalla de acceso. El esquema de base de datos está en `supabase/schema.sql`; fue instalado en el proyecto Supabase conectado. El repositorio público es [santchaves07-gif/nuestro-rincon](https://github.com/santchaves07-gif/nuestro-rincon).
 
-## Requisitos y configuración local
+Para probarla, cada persona debe registrarse con correo y contraseña. Supabase puede pedir confirmar el correo. Después una persona crea el espacio y comparte la invitación desde Ajustes. No compartas contraseñas ni códigos de invitación públicamente.
 
-Se requiere Node.js 20 o posterior y npm.
+## Ejecutar en un computador
 
-1. Crea un repositorio GitHub llamado `nuestro-rincon` y copia el contenido de esta carpeta a la raíz del repositorio.
-2. Crea una cuenta/proyecto Supabase en el plan Free. Evita activar complementos o planes pagos. El proyecto puede pausarse tras una semana inactivo y sus límites actuales incluyen 500 MB de base, 1 GB de archivos, hasta 50.000 usuarios activos mensuales y límites de transferencia y Realtime. No hay backups automáticos en Free. Confirma la tarifa vigente antes de usarlo con más personas.
-3. En Supabase → SQL Editor, ejecuta el archivo completo `supabase/schema.sql` una vez. Comprueba que aparecen las tablas, las políticas RLS y el bucket privado `memories`.
-4. En Authentication → URL Configuration, añade la URL local `http://localhost:5173` y la URL publicada `https://TU_USUARIO.github.io/nuestro-rincon/` como Site URL/redirect URL. Configura recuperación de contraseña para volver a esa URL.
-5. Copia `.env.example` a `.env.local` y asigna el Project URL y la clave pública anon/publishable desde Project Settings → API. Nunca pongas `service_role` en el cliente ni en GitHub.
-6. Ejecuta `npm install` y `npm run dev`.
+Se necesita Node.js 20 o posterior.
 
-## Publicación en GitHub Pages
+1. Descarga o clona este repositorio.
+2. Copia `.env.example` como `.env.local`.
+3. Completa `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con la URL y la clave pública del proyecto Supabase. Nunca uses la clave `service_role` en la aplicación.
+4. Ejecuta `npm install` y luego `npm run dev`.
 
-El workflow `.github/workflows/deploy.yml` compila y publica en cada push a `main`. En el repositorio crea Actions Variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`; son configuración pública del frontend, no secretos privilegiados. En Settings → Pages selecciona GitHub Actions como fuente. Confirma el subdirectorio si cambias el nombre del repositorio: edita `base` en `vite.config.ts`.
+## Publicar en GitHub Pages
 
-Pages sirve archivos estáticos. La documentación de GitHub indica límites de sitio (1 GB publicado y 100 GB/mes de ancho de banda blando) y excluye usos primariamente dirigidos a SaaS comercial. No alojes un negocio en este despliegue.
+El workflow `.github/workflows/deploy.yml` construye y publica el sitio al actualizar `main`. En Settings → Secrets and variables → Actions → Variables deben existir `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Son valores del cliente web; los datos privados se protegen con autenticación y políticas RLS en Supabase. En Settings → Pages selecciona GitHub Actions.
 
-## Probar dos integrantes y dos parejas
+La URL prevista es https://santchaves07-gif.github.io/nuestro-rincon/.
 
-1. Crea una cuenta con el correo de la primera persona y confirma el correo.
-2. Inicia sesión, crea el espacio y desde Ajustes genera una invitación. Comparte el código por un canal privado; vence en 48 horas y es de un uso.
-3. En una sesión privada u otro dispositivo, registra la segunda cuenta y canjea el código.
-4. Crea un plan/nota en una sesión; la otra debe verlo al sincronizar. La suscripción Realtime cubre planes y notas.
-5. Crea otra pareja con dos cuentas adicionales. Intenta leer o modificar filas de la primera pareja usando el cliente anon y una sesión de la segunda: RLS debe denegar filas ajenas. Revisa también Storage bajo `memories` y que una carta cerrada no entregue `letter_bodies.body` al destinatario hasta su apertura.
-6. Para auditar las políticas, usa dos sesiones autenticadas distintas; una consulta como `select * from entries` desde la segunda cuenta solo puede devolver filas de su propia pareja.
+## Seguridad y datos
 
-No se pueden completar pruebas end-to-end sin un proyecto Supabase y cuentas configuradas. El build también requiere Node/npm y dependencias instaladas; el entorno de generación no trae npm.
+Las tablas usan políticas de seguridad por pareja y el bucket de imágenes es privado. La clave pública no concede acceso administrativo. No publiques credenciales privadas. El contenido de cartas programadas se mantiene separado hasta la fecha de apertura.
 
-## Uso y capacidades
+El proyecto Supabase usa el plan Free. Consulta sus límites y condiciones vigentes directamente en Supabase antes de ampliar el uso. Exportar registros desde la aplicación no incluye las fotografías.
 
-Correo/contraseña, recuperación, creación de espacio, invitaciones de uso único, perfiles/fecha/nombres, tema claro/oscuro, planes, recuerdos, eventos, sueños, cartas con fecha protegida, nota compartida diaria, pregunta/respuestas, frasco de mensajes, razones, canciones y sorpresas. Fotos se redimensionan y convierten a WebP en el navegador antes de subirlas a Storage privado. La PWA guarda el cascarón estático solamente. No hay cola de escrituras offline ni notificaciones push.
+## Funciones y límites conocidos
 
-## Mantenimiento, datos y recuperación
+Incluye correo/contraseña, recuperación de acceso, creación e invitaciones de pareja, perfiles, tema claro/oscuro y módulos de recuerdos, planes, eventos, sueños, cartas, nota diaria, preguntas, razones, canciones y sorpresas. Las fotos se optimizan en el navegador y se guardan en almacenamiento privado.
 
-- Actualizar: modifica el cliente, revisa SQL de migración versionado y publica en `main`.
-- Controlar cuota: revisa Usage en Supabase, prioriza imágenes WebP pequeñas y borra fotos innecesarias; Free no incluye backup automático y los proyectos pueden pausarse.
-- Exportar: Ajustes → Exportar mis datos descarga registros JSON, no fotografías.
-- Recuperar cuenta: usa “¿Olvidaste tu contraseña?” y revisa correo/redirects de Supabase Auth.
-- Resolver conexión: verifica internet, URL/anon key, redirect URLs, estado de proyecto Supabase y consola del navegador. Una sesión sin conexión no implica sincronización.
-- Eliminar: las operaciones de contenido piden confirmación cuando aplican; la eliminación de un espacio/cuenta debe realizarse en Supabase con cuidado y elimina datos relacionados por cascada.
+La interfaz necesita una prueba real con dos cuentas antes de considerarse validada de extremo a extremo. La PWA puede mostrar recursos básicos sin conexión, pero no guarda cambios para sincronizarlos después ni envía notificaciones push. La administración avanzada de álbumes, papelera, edición completa de todos los elementos y sincronización en tiempo real de cada módulo todavía requiere trabajo.
 
-## Instalación PWA
+## Instalar en el teléfono
 
-- **iPhone:** abre la URL en Safari → Compartir → Agregar a pantalla de inicio.
-- **Android:** abre en Chrome → menú → Instalar aplicación o Agregar a pantalla principal.
-- **Computador:** usa la opción de instalar del navegador compatible.
-
-El modo offline solo ofrece recursos estáticos y la página informativa de desconexión. La aplicación no simula notificaciones push ni escritura sincronizada sin red.
+- iPhone: abre el sitio en Safari → Compartir → Agregar a pantalla de inicio.
+- Android: abre el sitio en Chrome → menú → Instalar aplicación.
