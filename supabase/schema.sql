@@ -76,6 +76,23 @@ begin
  insert into invitations(couple_id,code_hash,expires_at,created_by) values(cid,encode(extensions.digest(raw_code,'sha256'),'hex'),now()+interval '48 hours',uid);
  return jsonb_build_object('couple_id',cid,'invite_code',raw_code);
 end $$;
+
+-- Private per-device Web Push subscriptions.
+create table public.push_subscriptions (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ couple_id uuid not null references public.couples(id) on delete cascade,
+ endpoint text not null unique,
+ subscription jsonb not null,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index push_subscriptions_recipient_idx on public.push_subscriptions(user_id,couple_id);
+alter table public.push_subscriptions enable row level security;
+create policy push_subscription_owner_access on public.push_subscriptions for all to authenticated
+ using(user_id=auth.uid() and public.is_couple_member(couple_id))
+ with check(user_id=auth.uid() and public.is_couple_member(couple_id));
+grant select,insert,update,delete on public.push_subscriptions to authenticated;
 revoke all on function public.create_couple(text,date,text,text) from public; grant execute on function public.create_couple(text,date,text,text) to authenticated;
 
 create or replace function public.delete_couple() returns void language plpgsql security definer set search_path=public as $$
