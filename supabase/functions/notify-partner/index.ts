@@ -57,12 +57,16 @@ Deno.serve(async (req) => {
       if (typeof id !== 'string') return json({ error: 'Invalid note' }, 400)
       const { data: note } = await admin.from('daily_notes').select('couple_id,updated_by').eq('couple_id', coupleId).eq('note_date', id).maybeSingle()
       if (!note || note.updated_by !== user.id) return json({ error: 'Note not found' }, 404)
+      const { data: couple } = await admin.from('couples').select('owner_id,partner_id').eq('id', coupleId).single()
+      recipientId = couple?.owner_id === user.id ? couple?.partner_id : couple?.owner_id
       title = 'Te dejaron una nota ♡'
       body = `${profile.display_name || 'Tu pareja'} compartió un pensamiento para hoy.`
     } else if (type === 'answer') {
       if (typeof id !== 'string') return json({ error: 'Invalid answer' }, 400)
       const { data: answer } = await admin.from('answers').select('couple_id,created_by').eq('id', id).maybeSingle()
       if (!answer || answer.couple_id !== coupleId || answer.created_by !== user.id) return json({ error: 'Answer not found' }, 404)
+      const { data: couple } = await admin.from('couples').select('owner_id,partner_id').eq('id', coupleId).single()
+      recipientId = couple?.owner_id === user.id ? couple?.partner_id : couple?.owner_id
       title = 'Respondió a la pregunta del día ♡'
       body = `${profile.display_name || 'Tu pareja'} dejó su respuesta. Entra para leerla.`
     } else if (type === 'letter') {
