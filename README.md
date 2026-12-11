@@ -35,7 +35,7 @@ El proyecto Supabase usa el plan Free. Consulta sus límites y condiciones vigen
 
 Incluye correo/contraseña, recuperación de acceso, creación e invitaciones de pareja, perfiles, tema claro/oscuro, recuerdos con fotos, planes, eventos, recordatorios mensuales, sueños, cartas con apertura programada, nota diaria, preguntas, razones, canciones y sorpresas.
 
-La PWA puede mostrar recursos básicos sin conexión, pero no guarda cambios para sincronizarlos después ni envía notificaciones push. La edición completa de todos los elementos, administración avanzada de álbumes y papelera todavía requieren trabajo. Conviene probar el uso compartido con las dos cuentas de la pareja.
+La PWA puede mostrar recursos básicos sin conexión, pero no guarda cambios para sincronizarlos después. Las notificaciones push requieren aplicar la migración de `supabase/migrations/20261211_web_push_notifications.sql`, desplegar la función `notify-partner` y guardar las claves VAPID como secretos de Edge Functions en Supabase. Cada persona debe activar los avisos desde Ajustes en cada dispositivo. La edición completa de todos los elementos, administración avanzada de álbumes y papelera todavía requieren trabajo. Conviene probar el uso compartido con las dos cuentas de la pareja.
 
 ## Instalar en el teléfono
 
