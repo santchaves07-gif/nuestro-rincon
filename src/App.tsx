@@ -6,7 +6,7 @@ type Row = { id:string; title:string; description?:string; category?:string; sta
 const url=import.meta.env.VITE_SUPABASE_URL, key=import.meta.env.VITE_SUPABASE_ANON_KEY;
 const db:SupabaseClient|null=url&&key?createClient(url,key):null;
 const authRedirectUrl=new URL(import.meta.env.BASE_URL,window.location.origin).toString();
-const PUSH_VAPID_PUBLIC_KEY='BJ0RdPxSD23Oj1mTSHklzf14XDW5xJ5QggdwWESQAoUiUYvouVsb3UJug_CO1aYWPYTD3X9TWJq7KQATiXc4pe8';
+const PUSH_VAPID_PUBLIC_KEY='BJiTRFOkd-EuAQAJ98zu2kaAru8H4AOPHerI6SgXNmGUGlZRk9mVMnA3X0hi1Am8BTAe7LVGEQ9xuylYx3JYovM';
 const nav=[['Inicio',House],['Planes',Compass],['Recuerdos',Camera],['Calendario',CalendarDays],['Cartas',Mail],['Sueños',Star],['Especiales',Heart],['Nuestra historia',BookHeart]] as const;
 const cats=['Cita romántica','Viaje','Restaurante','Película','Lugar','Actividad','Regalo','Otro'];
 const questions=['¿Qué pequeño gesto mío te hace sentir más querido/a?','¿Qué aventura te gustaría que viviéramos este año?','¿Cuál es un recuerdo nuestro al que volverías por un día?','¿Qué sueño te emociona construir conmigo?','¿Qué canción te recuerda a nosotros y por qué?'];
